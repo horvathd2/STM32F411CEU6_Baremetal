@@ -21,7 +21,34 @@
 
 int main(void)
 {
-	RCC->
+
+	// Enable HSE
+	RCC->CR |= RCC_CR_HSEON;
+	while (!(RCC->CR & RCC_CR_HSERDY));
+
+	// Set system clock to 60MHz - HSE is 8MHz
+	RCC->PLLCFGR =
+	    (8 << RCC_PLLCFGR_PLLM_Pos) |   // M
+	    (120 << RCC_PLLCFGR_PLLN_Pos) | // N
+	    (0 << RCC_PLLCFGR_PLLP_Pos) |   // P = 2 (encoded as 0)
+	    RCC_PLLCFGR_PLLSRC_HSE;
+
+	// Enable PLL
+	RCC->CR |= RCC_CR_PLLON;
+	while (!(RCC->CR & RCC_CR_PLLRDY));
+	FLASH->ACR = FLASH_ACR_LATENCY_2WS; // Flash latency for high speed reading
+
+	// Switch to PLL
+	RCC->CFGR |= RCC_CFGR_SW_PLL;
+	while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
+
+	// Switch to HSE - NOT REQUIRED HERE
+	//RCC->CFGR |= RCC_CFGR_SW_HSE;
+	//while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_HSE);
+
+	// Turn off HSI
+	RCC->CR &= ~RCC_CR_HSION;
+
 
     while(1){
 
